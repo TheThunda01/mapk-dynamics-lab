@@ -2,6 +2,8 @@
 
 Which simulated observations help distinguish hypotheses about a signaling pathway?
 
+[Compare the two simulations](#example-results) · [Read the report](results/report.md) · [Run the model](#quick-start)
+
 This repository simulates a hidden parameter setting, selects a measurement,
 updates the hypotheses, and repeats. It compares a variance-guided selection rule
 with random and fixed schedules using a small, published MAPK model.
@@ -65,17 +67,17 @@ experiment, so that run should not match the committed reference tables.
 
 ## Example results
 
-Variance-guided selection had the lowest mean noiseless-curve root mean squared
-error (RMSE) at budget 12 across the 20 matched-model seeds (Table 1).
-The committed [report](results/report.md) records these simulation runs.
+After 12 simulated observations, variance-guided selection had the lowest mean root mean squared error (RMSE) in both comparisons. Lower error means the predicted curve was closer to the hidden noiseless curve. The score includes both queried times and an unqueried late interval.
 
-**Table 1. Mean final curve error in the matched-model simulation.**
+**Table 1. Mean final curve error at 12 observations.**
 
-| Selection rule | Mean RMSE |
-|---|---:|
-| Variance guided | 0.002679 |
-| Fixed schedule | 0.010577 |
-| Random schedule | 0.012998 |
+| Selection rule | [Matched grid, 20 seeds](results/summary.csv) | [Off-grid, 6 noise repeats](results/stress_summary.csv) |
+| --- | ---: | ---: |
+| Variance guided | 0.002679 | 0.010007 |
+| Fixed schedule | 0.010577 | 0.012516 |
+| Random schedule | 0.012998 | 0.020693 |
+
+The off-grid comparison repeats one hidden setting between candidate values. The columns use different generating settings, so their difference cannot isolate the effect of the grid.
 
 ![Simulated baseline dynamics and policy comparison](results/dynamics_and_design.png)
 
@@ -83,8 +85,7 @@ The committed [report](results/report.md) records these simulation runs.
 
 Both outputs are fractions of their kinase-layer totals. All policies share the
 same first two observations and, within a seed, the same candidate-indexed noise.
-Budget zero is the uniform prior: equal weights before any observations. The RMSE covers 81 times, including queried
-points and an unqueried late interval; it is not a purely held-out error estimate.
+At budget zero every hypothesis has equal weight. The error calculation uses 81 time points.
 See the [paired-seed plot](results/paired_final_rmse.png) and [full trials](results/trials.csv).
 
 The separate [COPASI comparison](docs/copasi-comparison.md) checks the same baseline model through another importer and integration engine. All 648 concentration comparisons passed the declared 0.002 nM absolute criterion; the maximum difference was about 0.00005 nM. This is numerical agreement, not additional biological evidence.
