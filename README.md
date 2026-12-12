@@ -1,33 +1,18 @@
 # MAPK dynamics lab
 
-Which simulated observations help distinguish hypotheses about a signaling pathway?
+When the simulation included the correct answer among its candidate models, the variance-guided rule had the lowest final curve error in [**19 of 20 runs**](results/trials.csv). When the answer lay between candidates, it had the lowest error in [**four of six repeats**](results/stress_trials.csv) at one setting.
 
-[Compare the two simulations](#example-results) · [Read the report](results/report.md) · [Run the model](#quick-start)
-
-This repository simulates a hidden parameter setting, selects a measurement,
-updates the hypotheses, and repeats. It compares a variance-guided selection rule
-with random and fixed schedules using a small, published MAPK model.
-
-MAPK means mitogen-activated protein kinase, one layer of a signaling cascade.
-A kinase adds a phosphate group to a target; this model links three kinase layers.
-
-Start with the [project context](docs/project-context.md) for the motivation or
-[biology and concepts](docs/biology-and-concepts.md) for a fuller explanation.
+[Compare the results](#example-results) · [Read the report](results/report.md) · [Run the model](#quick-start)
 
 ## Why this project
 
-This is the third featured study in [From biological measurements to better experiments](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md): moving from what a model can explain to which observation could distinguish its remaining hypotheses.
+Several versions of a model can fit the same short time course. Can choosing the next simulated observation where those versions disagree help predict the full curve? The benchmark compares that rule with a fixed schedule and a random schedule.
 
-A time course can look plausible while leaving several parameter explanations
-open. Another observation may help distinguish them.
-The [Kholodenko (2000) model](https://pubmed.ncbi.nlm.nih.gov/10712587/) is small enough
-to inspect and can show how feedback changes dynamics. Its size also lets readers
-check the numerical implementation and compare repeated virtual experiments on
-an ordinary computer.
+MAPK stands for mitogen-activated protein kinase. The [published model](https://pubmed.ncbi.nlm.nih.gov/10712587/) describes three linked layers of a signaling pathway. The [model snapshot](docs/provenance-and-tools.md) supplies the equations. This project supplies the simulated data and comparison of selection rules.
 
-The goal is to evaluate a decision rule under stated assumptions. This project
-does not collect laboratory data, reproduce an original-paper figure, or establish
-that the model captures a particular cell's behavior.
+[Model background](docs/biology-and-concepts.md) · [Project context](docs/project-context.md) · [Portfolio guide](https://github.com/TheThunda01/TheThunda01/blob/main/PROJECT_GUIDE.md)
+
+The results describe the stated simulation settings. No measurements from living cells enter the comparison.
 
 Figure 1 separates the information used to choose observations from the information reserved for evaluation. This separation keeps hidden answers out of the selection policy.
 
@@ -60,14 +45,13 @@ python -m unittest discover -s tests -v
 
 The Markdown report is written as UTF-8, including on systems with a different default text encoding.
 
-The benchmark needs no network after dependencies are installed. The default run
-takes under a minute in the development environment; runtime varies by machine.
+The benchmark runs offline after installation.
 Use `--seeds 2 --grid-size 3` for a smaller exploration. Those flags change the
 experiment, so that run should not match the committed reference tables.
 
 ## Example results
 
-After 12 simulated observations, variance-guided selection had the lowest mean root mean squared error (RMSE) in both comparisons. Lower error means the predicted curve was closer to the hidden noiseless curve. The score includes both queried times and an unqueried late interval.
+After 12 observations, each run receives a root-mean-square error (RMSE) score. A lower score means the predicted curve was closer to the simulated curve before noise was added. The [evaluation](docs/methods.md#evaluation-and-stress-case) includes times used for selection as well as a later interval.
 
 **Table 1. Mean final curve error at 12 observations.**
 
@@ -77,7 +61,11 @@ After 12 simulated observations, variance-guided selection had the lowest mean r
 | Fixed schedule | 0.010577 | 0.012516 |
 | Random schedule | 0.012998 | 0.020693 |
 
-The off-grid comparison repeats one hidden setting between candidate values. The columns use different generating settings, so their difference cannot isolate the effect of the grid.
+### When did the fixed schedule do better?
+
+In the [matched runs](results/trials.csv), the fixed schedule had the lowest error for seed 16. In the [off-grid runs](results/stress_trials.csv), it had the lowest error for repeats 1 and 2. The random schedule never had the lowest error in these runs.
+
+To check the counts, select `budget = 12` in each table and compare the three `prediction_rmse` values within each `seed`. Use the unrounded entries. There were no ties. The six off-grid repeats share a single hidden setting between candidate values. The two columns use different generating settings, so their difference cannot isolate the effect of the grid.
 
 ![Simulated baseline dynamics and policy comparison](results/dynamics_and_design.png)
 
@@ -88,7 +76,7 @@ same first two observations and, within a seed, the same candidate-indexed noise
 At budget zero every hypothesis has equal weight. The error calculation uses 81 time points.
 See the [paired-seed plot](results/paired_final_rmse.png) and [full trials](results/trials.csv).
 
-The separate [COPASI comparison](docs/copasi-comparison.md) checks the same baseline model through another importer and integration engine. All 648 concentration comparisons passed the declared 0.002 nM absolute criterion; the maximum difference was about 0.00005 nM. This is numerical agreement, not additional biological evidence.
+The [archived COPASI comparison](docs/copasi-comparison.md) checks a different question. For the same baseline model, the [largest absolute difference](examples/copasi-comparison/verification.json) across 648 concentration pairs was about 0.00005 nM, below the specified 0.002 nM limit. This checks numerical agreement between two solvers. Both use the same model.
 
 In the off-grid check, the variance-guided rule had mean final RMSE 0.010007 and
 entropy 0.820690 nats. Entropy measures how dispersed the weights are; nats use
@@ -125,7 +113,7 @@ Read the [worked use case and checks](docs/practical-use.md) before adapting it.
 
 ## Documentation
 
-The [21 October 2026 maintenance and scientific review](docs/review-2026-10-21.md) records the latest checks and their limits. Earlier review records remain available below.
+The [21 October 2026 review](docs/review-2026-10-21.md) records the checks completed on that date.
 
 - [Project context](docs/project-context.md) — background, rationale and main themes
 - [Biology and concepts](docs/biology-and-concepts.md) — the cascade, feedback and identifiability
@@ -144,8 +132,7 @@ The verifier independently computes posterior likelihoods and metrics from CSVs.
 Continuous integration (CI) runs tests, reruns the full experiment and compares every CSV numerically.
 
 Original code is [MIT licensed](LICENSE). The encoded model remains
-[CC0 with upstream attribution](DATA_LICENSE.md). No third-party application
-implementation was copied. Please include model and method citations when using
+[CC0 with upstream attribution](DATA_LICENSE.md). Please include model and method citations when using
 the scientific ideas, and disclose changes to the hypothesis grid, noise or budget.
 
 Rebuild Figures 1 and 3 with `python tools/build_documentation_figures.py`. The builder reads committed CSV files and writes `docs/figures/`; it does not rerun the model or replace analysis outputs.
