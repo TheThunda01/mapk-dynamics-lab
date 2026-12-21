@@ -55,25 +55,32 @@ After 12 observations, each run receives a root-mean-square error (RMSE) score. 
 
 **Table 1. Mean final curve error at 12 observations.**
 
-| Selection rule | [Matched grid, 20 seeds](results/summary.csv) | [Off-grid, 6 noise repeats](results/stress_summary.csv) |
-| --- | ---: | ---: |
-| Variance guided | 0.002679 | 0.010007 |
-| Fixed schedule | 0.010577 | 0.012516 |
-| Random schedule | 0.012998 | 0.020693 |
+| Selection rule | Matched grid, full curve | Matched grid, late times | Off-grid, full curve | Off-grid, late times |
+| --- | ---: | ---: | ---: | ---: |
+| Variance guided | 0.002679 | 0.002009 | 0.010007 | 0.010389 |
+| Fixed schedule | 0.010577 | 0.008488 | 0.012516 | 0.013014 |
+| Random schedule | 0.012998 | 0.010517 | 0.020693 | 0.022097 |
+
+Each entry averages the errors at budget 12 across [20 matched-grid runs](results/summary.csv) or [six off-grid repeats](results/stress_summary.csv). The full curve uses both readouts at 81 times. The late interval uses only the eight times from 3650 through 4000, after the last time any rule could select.
 
 ### When did the fixed schedule do better?
 
-In the [matched runs](results/trials.csv), the fixed schedule had the lowest error for seed 16. In the [off-grid runs](results/stress_trials.csv), it had the lowest error for repeats 1 and 2. The random schedule never had the lowest error in these runs.
+The variance-guided rule had the lowest mean error in all four columns. The winning rule for an individual run depended on which times were scored.
 
-To check the counts, select `budget = 12` in each table and compare the three `prediction_rmse` values within each `seed`. Use the unrounded entries. There were no ties. The six off-grid repeats share a single hidden setting between candidate values. The two columns use different generating settings, so their difference cannot isolate the effect of the grid.
+| Simulation | Seeds where the fixed rule won on the full curve | Seeds where it won at late times |
+| --- | --- | --- |
+| [Matched grid](results/trials.csv) | 16 | 7, 16, 18 |
+| [Off-grid](results/stress_trials.csv) | 1, 2 | 1, 2, 5 |
 
-![Simulated baseline dynamics and policy comparison](results/dynamics_and_design.png)
+To check these rows, select `budget = 12` and compare the three unrounded values within each `seed` for `prediction_rmse` and `late_window_rmse` separately. The variance-guided rule won every other comparison. There were no ties. The six off-grid repeats share one hidden setting between candidate values. Differences between the two simulations also reflect the choice of generating settings.
+
+![Baseline trajectory and mean policy errors on the full and late time windows](results/dynamics_and_design.png)
 
 **Figure 2. Simulated dynamics and the matched-model policy comparison.** Sources: [baseline trajectory](results/baseline_trajectory.csv) and [trial summaries](results/summary.csv). Error bars are descriptive standard errors across computational seeds, not independent biological replicates. The [full report](results/report.md) defines the evaluation scope.
 
 Both outputs are fractions of their kinase-layer totals. All policies share the
 same first two observations and, within a seed, the same candidate-indexed noise.
-At budget zero every hypothesis has equal weight. The error calculation uses 81 time points.
+At budget zero, every hypothesis has equal weight.
 See the [paired-seed plot](results/paired_final_rmse.png) and [full trials](results/trials.csv).
 
 The [archived COPASI comparison](docs/copasi-comparison.md) checks a different question. For the same baseline model, the [largest absolute difference](examples/copasi-comparison/verification.json) across 648 concentration pairs was about 0.00005 nM, below the specified 0.002 nM limit. This checks numerical agreement between two solvers. Both use the same model.
